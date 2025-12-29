@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Storm Revel Hero</title>
+    <style>
+        body {
+            background-color: transparent;
+            margin: 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            width: 100vw;
+            pointer-events: none;
+        }
+
+        .hero-viewport {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .base-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Capa 1: Tormenta Normal (Círculo Grande) */
+        .reveal-large {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            clip-path: circle(var(--radius-large, 0px) at var(--reveal-x, 50%) var(--reveal-y, 50%));
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Capa 2: Tormenta en Negativo (Círculo Chico) */
+        .reveal-negative {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            clip-path: circle(var(--radius-small, 0px) at var(--reveal-x, 50%) var(--reveal-y, 50%));
+            pointer-events: none;
+            z-index: 3;
+            /* El efecto negativo real */
+            filter: invert(1) hue-rotate(180deg) brightness(1.2);
+        }
+
+        /* Resplandor en el borde del círculo grande */
+        .hero-viewport::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle var(--radius-large, 0px) at var(--reveal-x, 50%) var(--reveal-y, 50%),
+                    transparent 75%,
+                    rgba(255, 255, 255, 0.1) 85%,
+                    transparent 100%);
+            pointer-events: none;
+            z-index: 4;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="hero-viewport" id="container">
+        <!-- Fondo: Atardecer -->
+        <img src="assets/sunset.png" class="base-image" alt="Background">
+
+        <!-- Revelado 1: Tormenta normal -->
+        <img src="assets/lightning.png" class="reveal-large" alt="Storm Normal">
+
+        <!-- Revelado 2: Tormenta invertida -->
+        <img src="assets/lightning.png" class="reveal-negative" alt="Storm Inverted">
+    </div>
+
+    <script>
+        const container = document.getElementById('container');
+        let isInitialized = false;
+
+        window.addEventListener('mousemove', (e) => {
+            const clientX = e.clientX;
+            const clientY = e.clientY;
+
+            const x = (clientX / window.innerWidth) * 100;
+            const y = (clientY / window.innerHeight) * 100;
+
+            container.style.setProperty('--reveal-x', `${x}%`);
+            container.style.setProperty('--reveal-y', `${y}%`);
+
+            if (!isInitialized) {
+                // Seteamos los radios: 300px para el grande, 120px para el chico invertido
+                container.style.setProperty('--radius-large', '300px');
+                container.style.setProperty('--radius-small', '120px');
+                isInitialized = true;
+            }
+        });
+
+        // Soporte para touch
+        window.addEventListener('touchmove', (e) => {
+            const clientX = e.touches[0].clientX;
+            const clientY = e.touches[0].clientY;
+            const x = (clientX / window.innerWidth) * 100;
+            const y = (clientY / window.innerHeight) * 100;
+
+            container.style.setProperty('--reveal-x', `${x}%`);
+            container.style.setProperty('--reveal-y', `${y}%`);
+            container.style.setProperty('--radius-large', '300px');
+            container.style.setProperty('--radius-small', '120px');
+        }, { passive: true });
+    </script>
+</body>
+
+</html>
